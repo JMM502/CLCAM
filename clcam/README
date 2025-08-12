@@ -1,0 +1,207 @@
+# Deep Learning-Based Lifespan Prediction in *Caenorhabditis elegans* Using Microscopy Images
+
+## Abstract
+
+This repository contains the implementation of a deep learning framework for predicting lifespan in *C. elegans* using early developmental stage microscopy images. Our approach combines image preprocessing techniques including background segmentation and worm straightening with convolutional neural networks to enable accurate lifespan classification from day3 of development.
+## Installation
+
+### Environment Requirements
+
+This project requires Python 3.12.3 and has been tested on systems with CUDA 12.4 support.
+
+#### Core Dependencies
+
+**Deep Learning Framework:**
+- PyTorch 2.5.1 (with CUDA 12.4 support)
+- TorchVision 0.20.1
+
+**Data Science and Machine Learning:**
+- NumPy 2.2.6
+- Pandas 2.2.3
+- Scikit-learn 1.6.1
+- OpenCV 4.11.0
+- Albumentations 0.5.2
+
+**Model Interpretation and Visualization:**
+- SHAP 0.48.0
+- UMAP-learn 0.5.7
+- Matplotlib 3.9.2
+- Seaborn 0.13.2
+
+**Development Environment:**
+- JupyterLab 4.3.1
+
+### Quick Setup
+
+```bash
+# Create conda environment
+conda create --name celegans_lifespan python=3.12.3
+conda activate celegans_lifespan
+
+# Alternative: Install via pip
+pip install -r requirements.txt
+```
+
+## Datasets
+
+### Primary Dataset
+
+The core dataset consists of *C. elegans* lifespan data from Pincus et al., containing wide-field time-lapse microscopy images of 734 individuals during days 1-3 of development.
+
+**Access:** [EBI BioStudies S-BIAD300](https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD300)
+
+### Auxiliary Datasets
+
+For biological validation, we utilize additional publicly available datasets:
+
+1. **Actin-labeled dataset:** [CIL:1046](https://doi.org/doi:10.7295/W9CIL1046)
+2. **Pharyngeal region dataset:** [CIL:2147](https://doi.org/doi:10.7295/W9CIL2147)
+
+### Data Organization
+
+Organize the downloaded data according to the following directory structure:
+
+```
+data/
+├── day3/
+│   ├── train/
+│   │   ├── long/
+│   │   │   └── straighten/
+│   │   └── short/
+│   │       └── straighten/
+│   ├── valid/
+│   │   ├── long/
+│   │   │   └── straighten/
+│   │   └── short/
+│   │       └── straighten/
+│   └── test/
+│       ├── long/
+│       │   └── straighten/
+│       └── short/
+│           └── straighten/
+├── actin/
+│   └── [age-based classification data]
+└── pharynx/
+    └── [age regression data]
+```
+
+## Methodology
+
+### Image Preprocessing Pipeline
+
+1. **Background Segmentation:** Utilizes U2Net architecture to remove background interference and focus model attention on the organism
+2. **Worm Straightening:** Implements zplib library methods to normalize worm postures, improving cross-individual comparability
+3. **Standardization:** Applies template-based normalization using pre-computed worm templates
+
+### Model Architecture
+
+Our framework includes:
+- Convolutional Neural Networks for feature extraction
+- Classification models for lifespan prediction (long vs. short)
+- Regression models for continuous age estimation
+- Gradient-weighted Class Activation Mapping (Grad-CAM) for model interpretability
+
+## Usage
+
+### Preprocessing
+
+```bash
+# Run image preprocessing (segmentation and straightening)
+python pre_data.py
+```
+
+### Training
+
+```bash
+# Train the lifespan prediction model
+python train.py
+```
+
+### Evaluation
+
+```bash
+# Test model performance
+python test.py
+```
+
+### Template Generation
+
+```bash
+# Generate standardized worm template
+python template_based_worm_standardizer.py
+```
+
+### Visualization and Interpretation
+
+```bash
+# Generate Grad-CAM visualizations
+python Grad_cam_avg.py
+
+# Test on example images
+python pre_test.py
+```
+
+Results from example image testing are saved in `Image/output/`.
+
+### Pre-trained Models
+
+We provide pre-trained model weights:
+- `best_model_acc_2025.pth`: Trained model weights for lifespan classification
+
+To use pre-trained models with example images:
+```python
+# Load model and test on images in Image/ directory
+# Results will be saved in Image/output/
+```
+
+## Experiments
+
+### Primary Analysis
+- **Lifespan Classification:** Binary classification of *C. elegans* into long-lived vs. short-lived categories using day 3 developmental images
+
+### Auxiliary Experiments
+- **Actin Analysis:** Age-based classification using actin-labeled *C. elegans* images
+- **Pharyngeal Analysis:** Age regression analysis focusing on pharyngeal region development
+
+
+## References
+
+### Core Methodological References
+
+**U2-Net Architecture:**
+```bibtex
+@article{qin2020u2net,
+  title={U$^2$-Net: Going deeper with nested U-structure for salient object detection},
+  author={Qin, Xuebin and Zhang, Zichen and Huang, Chenyang and Dehghan, Masood and Zaiane, Osmar R and Jagersand, Martin},
+  journal={Pattern Recognition},
+  volume={106},
+  pages={107404},
+  year={2020},
+  publisher={Elsevier}
+}
+```
+
+**Worm Straightening Algorithms:**
+```bibtex
+@article{peng2008straightening,
+  title={Straightening Caenorhabditis elegans images},
+  author={Peng, Hanchuan and Long, Fuhui and Liu, Xiao and Kim, Stuart K and Myers, Eugene W},
+  journal={Bioinformatics},
+  volume={24},
+  number={2},
+  pages={234--242},
+  year={2008},
+  publisher={Oxford University Press}
+}
+```
+
+**zplib Software Library:**
+```bibtex
+@misc{pincus2020zplib,
+  title={zplib: General-use code for Pincus lab},
+  author={Pincus, Zachary and others},
+  year={2020},
+  howpublished={\url{https://github.com/zpincus/zplib}},
+  note={Software library for C. elegans image analysis and microscopy control}
+}
+```
